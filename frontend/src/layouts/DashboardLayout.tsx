@@ -2,10 +2,13 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Menu, X, Bell, CircleUserRound } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 
 export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
+  const pageName = location.pathname === "/" ? "Overview" : location.pathname.slice(1).replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
   return (
     <div className="min-h-screen w-full max-w-none overflow-x-hidden bg-[#080D18] text-white">
@@ -59,15 +62,16 @@ export default function DashboardLayout() {
 ">
 
         {/* Top Navigation */}
-        <header className="hidden lg:flex h-16 w-full items-center justify-end px-8 bg-[#0D1525]">
-          <div className="flex items-center gap-5">
-            <Bell className="text-slate-400" size={20} />
-            <CircleUserRound className="text-blue-400" size={23} />
+      <header className="hidden lg:flex h-16 w-full items-center justify-between border-b border-slate-800/80 bg-[#0D1525] px-8">
+          <div className="text-xs text-slate-500">PanoView <span className="px-1.5 text-slate-700">/</span><span className="capitalize text-slate-300">{pageName}</span></div>
+          <div className="flex items-center gap-4">
+            <button type="button" aria-label="Notifications" className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-slate-200"><Bell size={18} /></button>
+            <div className="flex items-center gap-2 border-l border-slate-800 pl-4"><CircleUserRound className="text-blue-400" size={21} /><span className="text-xs text-slate-300">Workspace</span></div>
           </div>
         </header>
 
         {/* Page Content */}
-        <section className="w-full min-w-0 p-4 sm:p-6 lg:p-8">
+        <section className="w-full min-w-0 p-4 pt-6 sm:p-6 lg:p-8">
           <Outlet />
         </section>
 

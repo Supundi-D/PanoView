@@ -2,15 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
   CloudUpload,
-  Upload,
-  Video,
   X,
   FileVideo,
   CheckCircle2,
 } from "lucide-react";
-import VideoDropzone from "../components/upload/VideoDropzone";
-import VideoPreview from "../components/upload/VideoPreview";
-import UploadProgress from "../components/upload/UploadProgress";
 
 const MAX_FILE_SIZE = 500 * 1024 * 1024;
 
@@ -95,10 +90,10 @@ export default function VideoUpload() {
   };
 
   return (
-    <div className="w-full min-h-full px-6 sm:px-10 lg:px-16 pt-16 pb-12">
+    <div className="w-full min-h-full pb-12">
 
       {/* Page Heading */}
-      <div className="max-w-[1140px] mx-auto">
+      <div className="max-w-[1000px] mx-auto">
 
         <div className="flex items-center gap-4 mb-3">
           <div className="w-14 h-14 rounded-2xl bg-[#101E39] flex items-center justify-center">
@@ -108,9 +103,7 @@ export default function VideoUpload() {
             />
           </div>
 
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-slate-100">
-            Video Upload
-          </h1>
+          <div><p className="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-slate-500">Workspace / New analysis</p><h1 className="text-2xl font-semibold tracking-tight text-slate-100">Upload video</h1></div>
         </div>
 
         {/* <p className="text-[#929CAC] text-base md:text-lg ml-1 sm:ml-[78px] mt-6">
@@ -129,7 +122,7 @@ export default function VideoUpload() {
             if (!file) inputRef.current?.click();
           }}
           className={`
-            mt-10 min-h-[395px] rounded-[22px]
+            mt-7 min-h-[340px] rounded-xl
             border-2 border-dashed
             flex flex-col items-center justify-center
             transition-all duration-200

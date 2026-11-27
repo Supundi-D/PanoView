@@ -7,7 +7,6 @@ import {
   ScanEye,
   GitCompare,
   ChartNoAxesCombined,
-  Car,
 } from "lucide-react";
 
 const navigation = [
