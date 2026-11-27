@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 import shutil
 import uuid
+from threading import Thread
 
 app = FastAPI(
     title="PanoView AI API",
@@ -21,6 +22,18 @@ app.add_middleware(
 
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
+JOBS = {}
+
+
+def analyze_video(video_id: str, video_path: Path):
+    """Run the configured video analysis pipeline for an uploaded video."""
+    JOBS[video_id] = {"status": "processing", "message": "Analysis started"}
+    # The model pipeline is not present in this project yet. Keep this explicit
+    # instead of reporting a successful analysis without producing results.
+    JOBS[video_id] = {
+        "status": "failed",
+        "message": "Analysis model is not configured. Connect the video analysis pipeline to process this upload.",
+    }
 
 
 @app.get("/")
@@ -58,17 +71,23 @@ async def upload_video(file: UploadFile = File(...)):
     with destination.open("wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
+    JOBS[video_id] = {"status": "queued", "message": "Waiting for analysis"}
+    Thread(target=analyze_video, args=(video_id, destination), daemon=True).start()
+
     return {
         "video_id": video_id,
         "filename": file.filename,
-        "status": "uploaded",
-        "message": "Video uploaded successfully"
+        "status": "queued",
+        "message": "Video uploaded; analysis started"
     }
 
 
 @app.get("/api/status/{video_id}")
 def processing_status(video_id: str):
+    job = JOBS.get(video_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Video analysis job not found")
     return {
         "video_id": video_id,
-        "status": "uploaded"
+        **job,
     }

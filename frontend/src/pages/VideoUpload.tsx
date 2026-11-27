@@ -6,6 +6,7 @@ import {
   FileVideo,
   CheckCircle2,
 } from "lucide-react";
+import { getAnalysisStatus, uploadVideo } from "../services/api";
 
 const MAX_FILE_SIZE = 500 * 1024 * 1024;
 
@@ -18,6 +19,9 @@ export default function VideoUpload() {
   const [error, setError] = useState("");
   const [dragActive, setDragActive] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [analysisStatus, setAnalysisStatus] = useState("");
+  const [analysisMessage, setAnalysisMessage] = useState("");
 
   useEffect(() => {
     if (!file) {
@@ -87,6 +91,35 @@ export default function VideoUpload() {
   const removeFile = () => {
     setFile(null);
     setError("");
+    setAnalysisStatus("");
+    setAnalysisMessage("");
+  };
+
+  const startAnalysis = async () => {
+    if (!file || uploading) return;
+    setUploading(true);
+    setError("");
+    setAnalysisStatus("uploading");
+    setAnalysisMessage("Uploading video…");
+    try {
+      const uploaded = await uploadVideo(file, () => {});
+      setAnalysisStatus(uploaded.status);
+      setAnalysisMessage("Upload complete. Starting analysis…");
+      let status = await getAnalysisStatus(uploaded.video_id);
+      while (status.status === "queued" || status.status === "processing") {
+        setAnalysisStatus(status.status);
+        setAnalysisMessage(status.message);
+        await new Promise((resolve) => window.setTimeout(resolve, 1000));
+        status = await getAnalysisStatus(uploaded.video_id);
+      }
+      setAnalysisStatus(status.status);
+      setAnalysisMessage(status.message);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Upload or analysis failed.");
+      setAnalysisStatus("failed");
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -237,7 +270,19 @@ export default function VideoUpload() {
                 >
                   Remove Video
                 </button>
+                <button
+                  onClick={startAnalysis}
+                  disabled={uploading || analysisStatus === "completed"}
+                  className="px-5 py-2.5 rounded-lg bg-[#1763F6] hover:bg-blue-500 disabled:opacity-50 text-white"
+                >
+                  {uploading ? "Analyzing…" : "Upload and analyze"}
+                </button>
               </div>
+              {analysisMessage && (
+                <p className={`mt-4 text-sm ${analysisStatus === "failed" ? "text-amber-300" : "text-slate-300"}`}>
+                  {analysisMessage}
+                </p>
+              )}
             </div>
           )}
         </div>

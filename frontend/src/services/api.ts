@@ -35,3 +35,15 @@ export const uploadVideo = (
     xhr.send(formData);
   });
 };
+
+export interface AnalysisStatus {
+  video_id: string;
+  status: "queued" | "processing" | "completed" | "failed";
+  message: string;
+}
+
+export const getAnalysisStatus = async (videoId: string): Promise<AnalysisStatus> => {
+  const response = await fetch(`${API_BASE_URL}/api/status/${videoId}`);
+  if (!response.ok) throw new Error("Could not get analysis status.");
+  return response.json();
+};
