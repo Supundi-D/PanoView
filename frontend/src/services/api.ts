@@ -27,7 +27,14 @@ export const uploadVideo = (
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve(JSON.parse(xhr.responseText));
       } else {
-        reject(new Error("Video upload failed."));
+        let message = "Video upload failed.";
+        try {
+          const response = JSON.parse(xhr.responseText);
+          message = response.detail || message;
+        } catch {
+          // Keep the generic message if the server did not return JSON.
+        }
+        reject(new Error(message));
       }
     };
 
@@ -42,8 +49,29 @@ export interface AnalysisStatus {
   message: string;
 }
 
+export interface AnalysisResults {
+  video_id: string;
+  metadata: {
+    duration_seconds: number;
+    width: number;
+    height: number;
+    frame_rate: string;
+    codec: string;
+    format: string;
+  };
+  sampling: { interval_seconds: number; frame_count: number };
+  frames: { timestamp_seconds: number; url: string }[];
+  models: Record<string, string>;
+}
+
 export const getAnalysisStatus = async (videoId: string): Promise<AnalysisStatus> => {
   const response = await fetch(`${API_BASE_URL}/api/status/${videoId}`);
   if (!response.ok) throw new Error("Could not get analysis status.");
+  return response.json();
+};
+
+export const getAnalysisResults = async (videoId: string): Promise<AnalysisResults> => {
+  const response = await fetch(`${API_BASE_URL}/api/results/${videoId}`);
+  if (!response.ok) throw new Error("Could not get analysis results.");
   return response.json();
 };

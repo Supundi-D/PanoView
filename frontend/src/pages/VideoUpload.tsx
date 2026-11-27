@@ -6,7 +6,7 @@ import {
   FileVideo,
   CheckCircle2,
 } from "lucide-react";
-import { getAnalysisStatus, uploadVideo } from "../services/api";
+import { getAnalysisResults, getAnalysisStatus, uploadVideo, type AnalysisResults } from "../services/api";
 
 const MAX_FILE_SIZE = 500 * 1024 * 1024;
 
@@ -22,6 +22,7 @@ export default function VideoUpload() {
   const [uploading, setUploading] = useState(false);
   const [analysisStatus, setAnalysisStatus] = useState("");
   const [analysisMessage, setAnalysisMessage] = useState("");
+  const [results, setResults] = useState<AnalysisResults | null>(null);
 
   useEffect(() => {
     if (!file) {
@@ -37,6 +38,9 @@ export default function VideoUpload() {
 
   const validateFile = (selectedFile: File) => {
     setError("");
+    setResults(null);
+    setAnalysisStatus("");
+    setAnalysisMessage("");
 
     const extension = selectedFile.name
       .split(".")
@@ -93,6 +97,7 @@ export default function VideoUpload() {
     setError("");
     setAnalysisStatus("");
     setAnalysisMessage("");
+    setResults(null);
   };
 
   const startAnalysis = async () => {
@@ -114,6 +119,9 @@ export default function VideoUpload() {
       }
       setAnalysisStatus(status.status);
       setAnalysisMessage(status.message);
+      if (status.status === "completed") {
+        setResults(await getAnalysisResults(uploaded.video_id));
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Upload or analysis failed.");
       setAnalysisStatus("failed");
@@ -282,6 +290,25 @@ export default function VideoUpload() {
                 <p className={`mt-4 text-sm ${analysisStatus === "failed" ? "text-amber-300" : "text-slate-300"}`}>
                   {analysisMessage}
                 </p>
+              )}
+              {results && (
+                <section className="mt-6 rounded-xl border border-slate-700 bg-[#0B1220] p-4">
+                  <h3 className="text-sm font-semibold text-white">Video inspection</h3>
+                  <p className="mt-2 text-xs text-slate-400">
+                    {results.metadata.width} × {results.metadata.height} · {results.metadata.codec} · {results.metadata.duration_seconds.toFixed(1)} sec
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Extracted {results.sampling.frame_count} preview frames, one every {results.sampling.interval_seconds.toFixed(1)} sec. Depth estimation and panoptic segmentation are not configured yet.
+                  </p>
+                  <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {results.frames.slice(0, 6).map((frame) => (
+                      <figure key={frame.url} className="overflow-hidden rounded-lg border border-slate-800">
+                        <img src={`http://localhost:8000${frame.url}`} alt={`Video frame at ${frame.timestamp_seconds} seconds`} className="aspect-video w-full object-cover" />
+                        <figcaption className="px-2 py-1 text-[11px] text-slate-400">{frame.timestamp_seconds.toFixed(1)} sec</figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </section>
               )}
             </div>
           )}

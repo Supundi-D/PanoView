@@ -62,7 +62,7 @@ export default function DashboardLayout() {
 ">
 
         {/* Top Navigation */}
-      <header className="hidden lg:flex h-16 w-full items-center justify-between border-b border-slate-800/80 bg-[#0D1525] px-8">
+        <header className="hidden lg:flex h-16 w-full items-center justify-between border-b border-slate-800/80 bg-[#0D1525] px-8">
           <div className="text-xs text-slate-500">PanoView <span className="px-1.5 text-slate-700">/</span><span className="capitalize text-slate-300">{pageName}</span></div>
           <div className="flex items-center gap-4">
             <button type="button" aria-label="Notifications" className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-slate-200"><Bell size={18} /></button>
